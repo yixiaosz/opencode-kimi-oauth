@@ -45,7 +45,7 @@
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["opencode-kimi-oauth@2.0.0-rc.1"],
+  "plugins": ["opencode-kimi-oauth@2"],
   "provider": {
     // 从下方完整示例复制 provider 配置
   }
@@ -58,7 +58,7 @@
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["opencode-kimi-oauth@2.0.0-rc.1"],
+  "plugins": ["opencode-kimi-oauth@2"],
   "provider": {
     "kimi-for-coding-oauth": {
       "name": "Kimi For Coding (OAuth)",
@@ -221,7 +221,7 @@ opencode 未能加载插件，因此 OAuth 流程没有启动。常见原因包�
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["opencode-kimi-oauth@2.0.0-rc.1"],
+  "plugins": ["opencode-kimi-oauth@2"],
   "provider": { /* ... */ }
 }
 ```

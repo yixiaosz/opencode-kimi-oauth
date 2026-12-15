@@ -45,7 +45,7 @@ Merge the full example below into `~/.config/opencode/opencode.jsonc` **before l
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["opencode-kimi-oauth@2.0.0-rc.1"],
+  "plugins": ["opencode-kimi-oauth@2"],
   "provider": {
     // copy the provider from the full example below
   }
@@ -58,7 +58,7 @@ Merge the full example below into `~/.config/opencode/opencode.jsonc` **before l
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["opencode-kimi-oauth@2.0.0-rc.1"],
+  "plugins": ["opencode-kimi-oauth@2"],
   "provider": {
     "kimi-for-coding-oauth": {
       "name": "Kimi For Coding (OAuth)",
@@ -221,7 +221,7 @@ Fix: merge them into one object — `plugins` and `provider` are sibling keys:
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["opencode-kimi-oauth@2.0.0-rc.1"],
+  "plugins": ["opencode-kimi-oauth@2"],
   "provider": { /* ... */ }
 }
 ```
