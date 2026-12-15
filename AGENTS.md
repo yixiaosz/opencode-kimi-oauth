@@ -6,6 +6,19 @@ User-facing install / usage documentation lives in [`README.md`](./README.md) an
 
 ---
 
+### OpenCode 2 maintenance notes
+
+The plugin now targets `@opencode/plugin` 2.5.1. These notes supersede the historical v1 adapter instructions below. The Kimi protocol, device identity, model identifiers, no-runtime-dependency rule, JSX-free TUI, bilingual docs and offline verification requirements still apply.
+
+- `src/index.ts` exports one default `Plugin.define({ id, setup })`. Register the device flow and refresh callback through `ctx.integration.transform`. OpenCode owns credential storage, selection and refresh coordination. Never read `auth.json` or kimi-cli credentials.
+- `ctx.session.hook("http.request", ...)` scopes authentication and request fields to Kimi coding requests. No private transport headers or SDK fetch override are needed. Preserve the session cache key, entitlement alias and thinking rules.
+- Model editors are synchronous (`@opencode/plugin/dist/promise/adapter.js`). Discover outside the editor, then call `ctx.model.reload()` to apply metadata. Keep the provider config in both READMEs; there is no post-login config printer.
+- `src/tui.ts` uses a type-only `Plugin.Definition` to avoid loading optional Solid peers. Register `/kimi:usage` in a global keymap layer and render with the native alert dialog. Use the RPC contract in `src/rpc.ts` for server-side usage lookup. Only parsed usage rows should reach the terminal.
+- For live verification, use the README's local checkout instructions and `/connect`, then run the model, streaming, variant and usage checks below. Run `bun test` and both TypeScript checks offline before live testing.
+
+<details>
+<summary>Historical OpenCode 1.6.0 plugin architecture and Kimi protocol reference</summary>
+
 ### Purpose
 
 One plugin, one job: make `opencode` talk to Kimi's `kimi-for-coding` endpoint **exactly the way the official `kimi-cli` does**. Everything in this repo exists to minimize drift from upstream kimi-cli.
@@ -126,6 +139,8 @@ Online (requires a real Kimi-for-coding account):
 9. Confirm `k3.1-pro-highspeed` is selectable and streams.
 
 If any of 3–9 fails, diff `research/kimi-cli` against the contracts above. If `/models` or `/usages` returns 403 after a version bump, revert `KIMI_CLI_VERSION` to the previously verified value first.
+
+</details>
 
 ### House rules for AI agents
 

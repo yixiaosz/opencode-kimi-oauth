@@ -10,7 +10,10 @@ permissions:
   id-token: write
 
 jobs:
+  check:
+    uses: ./.github/workflows/check.yml
   release:
+    needs: check
     name: Publish release
     runs-on: ubuntu-latest
     steps:
@@ -101,4 +104,4 @@ jobs:
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --provenance --access public
+        run: npm publish "${{ steps.pack.outputs.file }}" --provenance --access public --tag ${{ contains(github.ref_name, '-') && 'next' || 'latest' }}

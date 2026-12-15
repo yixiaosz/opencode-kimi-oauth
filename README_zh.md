@@ -6,7 +6,7 @@
 
 > **仅支持 OAuth。** 如果你使用按量计费的 Kimi API 密钥，请改用 opencode 内置的 `kimi-for-coding`。
 
-> **仅支持 OpenCode v1。** 本插件面向 OpenCode **1.x** 及其 v1 `PluginModule` API，**不兼容 OpenCode v2**（2.x），因为 v2 使用了不同的插件格式。
+> **1.6.0 是最后一个兼容 OpenCode v1 的版本。** 如果仍在使用 OpenCode 1.x，请在服务端和 TUI 配置中都固定使用 `opencode-kimi-oauth@1.6.0`。插件 2.x 需要 OpenCode v2。
 
 与常规的 OpenAI 兼容 Kimi 配置相比，本插件：
 
@@ -36,40 +36,18 @@
 
 ## 快速开始
 
-**要求：** opencode **1.x**（>= 1.4.6；不支持 2.x），并已开通月费或年费的 Kimi 会员订阅。
+**要求：** OpenCode **2.5.1 或更高的 2.x 版本**，并已开通 Kimi 会员订阅。
 
-### 1. 安装插件
+### 1. 配置插件和 Provider
 
-```sh
-opencode plugin opencode-kimi-oauth --global
-```
-
-如果要使用本地软件包安装：
-
-```sh
-opencode plugin /absolute/path/to/opencode-kimi-oauth --global
-```
-
-> **重要：** `opencode plugin` 只会在配置中添加 `"plugin"` 行。它**不会**添加 `"provider"` 条目，也不会提示你这一点。如果缺少 `"provider"` 条目，模型就不会出现在 opencode 中。
-
-### 2. 登录
-
-```sh
-opencode auth login -p kimi-for-coding-oauth
-```
-
-在浏览器中批准你的 Kimi 账户登录。
-
-### 3. 添加 Provider 条目
-
-登录后，插件会输出一段可直接粘贴的 JSON 配置。将其中的 `provider` 键合并到 `~/.config/opencode/opencode.jsonc`，并保留已有的 `plugin` 键：
+**登录前**，请将下方完整示例合并到 `~/.config/opencode/opencode.jsonc`。升级时可保留现有的 provider 配置，替换旧插件条目，避免重复注册。如需使用本地代码，请将 npm 包名和版本替换为插件目录的绝对路径。
 
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugin": ["opencode-kimi-oauth"],
+  "plugins": ["opencode-kimi-oauth@2.0.0-rc.1"],
   "provider": {
-    // 在此粘贴输出的 provider 配置块
+    // 从下方完整示例复制 provider 配置
   }
 }
 ```
@@ -80,7 +58,7 @@ opencode auth login -p kimi-for-coding-oauth
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugin": ["opencode-kimi-oauth"],
+  "plugins": ["opencode-kimi-oauth@2.0.0-rc.1"],
   "provider": {
     "kimi-for-coding-oauth": {
       "name": "Kimi For Coding (OAuth)",
@@ -191,7 +169,9 @@ opencode auth login -p kimi-for-coding-oauth
 
 </details>
 
-### 4. 使用
+### 2. 登录并选择模型
+
+如有需要，运行 `/reload`。运行 `/connect`，选择 **Kimi For Coding (OAuth)**，然后在浏览器中确认设备代码。如果 v1 登录状态不可用，请在此重新登录。
 
 在 opencode 中选择以下任一模型：
 
@@ -223,25 +203,25 @@ Kimi 编程后端接受 `low` / `high` / `max`；opencode 的 `xhigh` 会映射�
 
 opencode 未能加载插件，因此 OAuth 流程没有启动。常见原因包括：
 
-- 你跳过了 `opencode plugin opencode-kimi-oauth --global`
+- 缺少插件或 provider 配置
 - 你编辑了本地检出的代码，但 opencode 并未指向该检出路径
-- 插件配置位于项目本地的 `.opencode/opencode.jsonc` 中，但你在另一个目录运行了 `opencode auth login`
+- 插件配置位于项目本地的 `.opencode/opencode.jsonc` 中，但你在另一个目录启动了 OpenCode
 
-解决方法：使用 `opencode plugin opencode-kimi-oauth --global` 进行全局安装，确认配置中存在 `plugin` 条目，然后再次运行 `opencode auth login -p kimi-for-coding-oauth`。
+对照完整示例检查全局配置，运行 `/reload` 后再次运行 `/connect`。
 
 </details>
 
 <details>
 <summary><strong>Config file is not valid JSON</strong></summary>
 
-`~/.config/opencode/opencode.jsonc` 只能包含**一个**顶层 `{ ... }` 对象。出现此错误意味着 `provider` 配置块被作为第二个对象粘贴到了 `plugin` 配置块之后。
+`~/.config/opencode/opencode.jsonc` 只能包含**一个**顶层 `{ ... }` 对象。请检查是否将 `provider` 配置块粘贴成了第二个对象。
 
-解决方法：将它们合并为一个对象，`plugin` 和 `provider` 应为同级键：
+解决方法：将它们合并为一个对象，`plugins` 和 `provider` 应为同级键：
 
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugin": ["opencode-kimi-oauth"],
+  "plugins": ["opencode-kimi-oauth@2.0.0-rc.1"],
   "provider": { /* ... */ }
 }
 ```

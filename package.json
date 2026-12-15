@@ -1,6 +1,6 @@
 {
   "name": "opencode-kimi-oauth",
-  "version": "1.6.0",
+  "version": "2.0.0-rc.1",
   "description": "OpenCode plugin that brings the official Kimi OAuth device flow and Kimi-specific coding request fields to opencode, matching upstream kimi-cli.",
   "license": "MIT",
   "repository": {
@@ -20,6 +20,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./server": "./src/index.ts",
+    "./rpc": "./src/rpc.ts",
     "./tui": "./src/tui.ts"
   },
   "files": [
@@ -41,25 +42,13 @@
     "prompt-cache-key"
   ],
   "peerDependencies": {
-    "@opencode-ai/plugin": ">=1.4.6",
-    "@opentui/core": ">=0.4.5",
-    "@opentui/solid": ">=0.4.5"
-  },
-  "peerDependenciesMeta": {
-    "@opentui/core": {
-      "optional": true
-    },
-    "@opentui/solid": {
-      "optional": true
-    }
+    "@opencode/plugin": "^2.5.1"
   },
   "engines": {
-    "opencode": ">=1.4.6"
+    "opencode": "^2.5.1"
   },
   "devDependencies": {
-    "@opencode-ai/plugin": "^1.4.7",
-    "@opentui/core": "^0.5.8",
-    "@opentui/solid": "^0.5.8",
+    "@opencode/plugin": "2.5.1",
     "@types/node": "^22.0.0",
     "typescript": "^5.6.0"
   }

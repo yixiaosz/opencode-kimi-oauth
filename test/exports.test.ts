@@ -1,27 +1,17 @@
 import { test, expect } from "bun:test"
 import fs from "node:fs"
-import type { TuiCommand, TuiPluginApi, TuiPluginMeta } from "@opencode-ai/plugin/tui"
+import type { Plugin } from "@opencode/plugin/tui"
 import * as mod from "../src/index.ts"
 import * as tuiMod from "../src/tui.ts"
 
-// Regression guard for the 1.0.0 bug + the Windows loading fix:
-// opencode's plugin loader first tries readV1Plugin (detect mode) on the
-// default export. If it finds { id?, server } it uses the v1 path and
-// never touches getLegacyPlugins. The legacy path iterates every export and
-// throws "Plugin export is not a function" on any non-callable value — a
-// problem that surfaced on Windows where Bun standalone dynamic imports can
-// produce module namespaces with extra non-function metadata.
-//
-// This test ensures the module exports exactly one default PluginModule
-// object with a callable `server` and no named exports.
-test("src/index.ts exports exactly one default PluginModule object", () => {
+test("src/index.ts exports exactly one default v2 plugin", () => {
   const keys = Object.keys(mod)
   expect(keys).toEqual(["default"])
   const plugin = (mod as { default: unknown }).default
   expect(typeof plugin).toBe("object")
   expect(plugin).not.toBeNull()
   const obj = plugin as Record<string, unknown>
-  expect(typeof obj.server).toBe("function")
+  expect(typeof obj.setup).toBe("function")
   expect("id" in obj).toBe(true)
 })
 
@@ -36,23 +26,24 @@ test("package exposes a separate TUI entrypoint", () => {
 test("TUI entry exposes one plugin module and registers kimi:usage", async () => {
   expect(Object.keys(tuiMod)).toEqual(["default"])
   expect(tuiMod.default.id).toBe("opencode-kimi-oauth-usage")
-  expect(typeof tuiMod.default.tui).toBe("function")
+  expect(typeof tuiMod.default.setup).toBe("function")
 
-  let registered: (() => TuiCommand[]) | undefined
+  let registered: Parameters<Plugin.Context["keymap"]["layer"]>[0] | undefined
   const api = {
-    command: {
-      register(cb: () => TuiCommand[]) {
+    keymap: {
+      layer(cb: NonNullable<typeof registered>) {
         registered = cb
         return () => {}
       },
     },
-  } as unknown as TuiPluginApi
+  } as unknown as Plugin.Context
 
-  await tuiMod.default.tui(api, undefined, {} as TuiPluginMeta)
+  await tuiMod.default.setup(api)
   expect(registered).toBeDefined()
-  const command = registered?.().find((item) => item.value === "kimi.usage")
+  const command = registered?.().commands?.find((item) => item.id === "kimi.usage")
+  expect(registered?.().mode).toBe("global")
   expect(command?.slash?.name).toBe("kimi:usage")
-  expect(typeof command?.onSelect).toBe("function")
+  expect(typeof command?.run).toBe("function")
 })
 
 test("TUI entry keeps runtime imports visible to opencode's node_modules prescan", () => {
@@ -71,8 +62,6 @@ test("TUI entry keeps runtime imports visible to opencode's node_modules prescan
     }
   }
 
-  expect([...bare].sort()).toEqual(["@opencode-ai/plugin/tui", "@opentui/solid/jsx-runtime"])
-  expect(source).toMatch(/import\s+\{\s*jsx,\s*type\s+JSX\s*\}\s+from\s+["']@opentui\/solid\/jsx-runtime["']/)
-  expect(source).toMatch(/import\s+type\s+\{[^}]+\}\s+from\s+["']@opencode-ai\/plugin\/tui["']/)
+  expect([...bare]).toEqual(["@opencode/plugin/tui"])
   expect(source).not.toContain("@jsxImportSource")
 })

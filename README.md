@@ -6,7 +6,7 @@ Use **Kimi For Coding** in [opencode](https://opencode.ai) through Kimi's offici
 
 > **OAuth only.** If you have a Kimi API key, use opencode's built-in `kimi-for-coding` provider instead.
 
-> **OpenCode v1 only.** This plugin targets OpenCode **1.x** and its v1 `PluginModule` API. It is **not compatible with OpenCode v2** (2.x), which uses a different plugin format.
+> **Version 1.6.0 is the last release compatible with OpenCode v1.** If you use OpenCode 1.x, pin `opencode-kimi-oauth@1.6.0` in both your server and TUI configs. Plugin 2.x requires OpenCode v2.
 
 Compared with a stock OpenAI-compatible Kimi setup, this plugin:
 
@@ -36,40 +36,18 @@ Contributor and reference documentation lives in [`AGENTS.md`](./AGENTS.md).
 
 ## Quick start
 
-**Requirements:** opencode **1.x** (>= 1.4.6; not 2.x) and an active Kimi For Coding subscription.
+**Requirements:** OpenCode **2.5.1 or later in the 2.x series** and an active Kimi For Coding subscription.
 
-### 1. Install the plugin
+### 1. Configure the plugin and provider
 
-```sh
-opencode plugin opencode-kimi-oauth --global
-```
-
-For a local checkout instead of the published package:
-
-```sh
-opencode plugin /absolute/path/to/opencode-kimi-oauth --global
-```
-
-> **Important:** `opencode plugin` only adds the `"plugin"` line to your config. It does **not** add the provider entry, and it won't tell you. Without the provider entry, the model never appears in opencode.
-
-### 2. Log in
-
-```sh
-opencode auth login -p kimi-for-coding-oauth
-```
-
-Approve your Kimi account login in your browser.
-
-### 3. Add the provider entry
-
-On login, the plugin prints a ready-to-paste JSON block. Merge its `provider` key into `~/.config/opencode/opencode.jsonc`, keeping the existing `plugin` key:
+Merge the full example below into `~/.config/opencode/opencode.jsonc` **before login**. Keep your existing provider block if upgrading. Replace the old plugin entry rather than registering it twice. For a local checkout, replace the npm spec with the absolute path to the plugin directory.
 
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugin": ["opencode-kimi-oauth"],
+  "plugins": ["opencode-kimi-oauth@2.0.0-rc.1"],
   "provider": {
-    // paste the printed provider block here
+    // copy the provider from the full example below
   }
 }
 ```
@@ -80,7 +58,7 @@ On login, the plugin prints a ready-to-paste JSON block. Merge its `provider` ke
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugin": ["opencode-kimi-oauth"],
+  "plugins": ["opencode-kimi-oauth@2.0.0-rc.1"],
   "provider": {
     "kimi-for-coding-oauth": {
       "name": "Kimi For Coding (OAuth)",
@@ -191,7 +169,9 @@ On login, the plugin prints a ready-to-paste JSON block. Merge its `provider` ke
 
 </details>
 
-### 4. Use it
+### 2. Connect and select a model
+
+Run `/reload` if needed. Run `/connect`, choose **Kimi For Coding (OAuth)** and approve the device code in your browser. Reconnect here if your v1 login isn't available.
 
 Select one of these in opencode:
 
@@ -223,25 +203,25 @@ The `/kimi:usage` TUI command shows your Kimi Code subscription usage (weekly an
 
 opencode did not load the plugin, so the OAuth flow never started. This is usually because:
 
-- you skipped `opencode plugin opencode-kimi-oauth --global`
+- the plugin or provider entry is missing
 - you edited a local checkout but opencode isn't pointed at that checkout path
-- the plugin is in a project-local `.opencode/opencode.jsonc` but you ran `opencode auth login` from another directory
+- the plugin is in a project-local `.opencode/opencode.jsonc` but you launched OpenCode from another directory
 
-Fix: install globally with `opencode plugin opencode-kimi-oauth --global`, confirm the `plugin` entry is in your config, then run `opencode auth login -p kimi-for-coding-oauth` again.
+Check the global config against the full example, run `/reload` and retry `/connect`.
 
 </details>
 
 <details>
 <summary><strong>Config file is not valid JSON</strong></summary>
 
-`~/.config/opencode/opencode.jsonc` can only have **one** top-level `{ ... }` object. This error means the provider block was pasted as a second object after the `plugin` block.
+`~/.config/opencode/opencode.jsonc` can only have **one** top-level `{ ... }` object. Check whether the provider block was pasted as a second object.
 
-Fix: merge them into one object — `plugin` and `provider` are sibling keys:
+Fix: merge them into one object — `plugins` and `provider` are sibling keys:
 
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugin": ["opencode-kimi-oauth"],
+  "plugins": ["opencode-kimi-oauth@2.0.0-rc.1"],
   "provider": { /* ... */ }
 }
 ```
