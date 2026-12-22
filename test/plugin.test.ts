@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
 import type { Plugin } from "@opencode/plugin"
 import plugin from "../src/index.ts"
-import { API_BASE_URL, KIMI_MODEL_IDS, MODEL_ID, PROVIDER_ID, USER_AGENT } from "../src/constants.ts"
+import { API_BASE_URL, KIMI_MODEL_IDS, MODEL_ID, PROVIDER_ID, THINKING_REQUIRED_MODEL_IDS, USER_AGENT } from "../src/constants.ts"
 import { installFetchMock, parseForm } from "./_util/fetchMock.ts"
 
 type Editor = Parameters<Parameters<Plugin.Context["integration"]["transform"]>[0]>[0]
@@ -132,7 +132,7 @@ for (const variant of ["auto", "off", "low", "medium", "high", "xhigh", "max"]) 
         const { body } = await api.send(id, variant)
         expect(body.model).toBe(id)
         expect(body.stream).toBe(true)
-        expect(body.thinking).toEqual(variant === "off" && !id.startsWith("k3.1-pro") ? { type: "disabled" } : undefined)
+        expect(body.thinking).toEqual(variant === "off" && !THINKING_REQUIRED_MODEL_IDS.has(id) ? { type: "disabled" } : undefined)
         expect(body.reasoning_effort).toBe(["off", "auto"].includes(variant) ? undefined : variant === "xhigh" ? "max" : variant)
       }
     } finally { mock.restore() }

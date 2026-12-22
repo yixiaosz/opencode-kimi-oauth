@@ -37,9 +37,11 @@ test("MODEL_ID goes over the wire verbatim (AGENTS.md rule 6)", () => {
   expect(C.MODEL_ID).toBe("kimi-for-coding")
 })
 
-test("K3.1 Pro model ids are registered in the Kimi allowlist", () => {
+test("wire-slug model ids are registered in the Kimi allowlist", () => {
+  expect(C.K3_2_FLASH_MODEL_ID).toBe("k3.2-flash")
   expect(C.K3_1_PRO_MODEL_ID).toBe("k3.1-pro")
   expect(C.K3_1_PRO_HIGHSPEED_MODEL_ID).toBe("k3.1-pro-highspeed")
+  expect(C.KIMI_MODEL_IDS.has(C.K3_2_FLASH_MODEL_ID)).toBe(true)
   expect(C.KIMI_MODEL_IDS.has(C.K3_1_PRO_MODEL_ID)).toBe(true)
   expect(C.KIMI_MODEL_IDS.has(C.K3_1_PRO_HIGHSPEED_MODEL_ID)).toBe(true)
   expect(C.KIMI_MODEL_IDS.has(C.K3_MODEL_ID)).toBe(true)
@@ -47,8 +49,9 @@ test("K3.1 Pro model ids are registered in the Kimi allowlist", () => {
   expect(C.KIMI_MODEL_IDS.has(C.HIGHSPEED_MODEL_ID)).toBe(true)
 })
 
-test("K3.1 Pro models are marked thinking-required", () => {
+test("thinking-only models are marked thinking-required", () => {
   expect([...C.THINKING_REQUIRED_MODEL_IDS].sort()).toEqual([
+    C.K3_2_FLASH_MODEL_ID,
     C.K3_1_PRO_HIGHSPEED_MODEL_ID,
     C.K3_1_PRO_MODEL_ID,
   ].sort())

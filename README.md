@@ -23,6 +23,7 @@ Contributor and reference documentation lives in [`AGENTS.md`](./AGENTS.md).
 
 | Model id | Model | Context | Reasoning | Multimodal input | Availability |
 |---|---|---|---|---|---|
+| `k3.2-flash` | K3.2 Flash | up to 1M | `low` / `high` / `max` (default `high`; thinking cannot be disabled) | image, video | Plus/Andante+ |
 | `k3.1-pro` | K3.1 Pro | up to 1M | `low` / `high` / `max` (default `high`; thinking cannot be disabled) | image, video | Plus/Moderato+; 1M context at Pro/Allegretto+ |
 | `k3.1-pro-highspeed` | K3.1 Pro Highspeed | up to 1M | `low` / `high` / `max` (default `high`; thinking cannot be disabled) | image, video | Pro/Allegretto+ |
 | `k3` | K3 | up to 1M | `low` / `high` / `max` (default `high`) | image, video | Plus/Moderato+; 1M context at Pro/Allegretto+ |
@@ -30,7 +31,7 @@ Contributor and reference documentation lives in [`AGENTS.md`](./AGENTS.md).
 | `kimi-for-coding` | K2.8 Preview | 1M | `low` / `high` / `max` (default `max`) | image, video | All members |
 | `kimi-for-coding-highspeed` | K2.7 Code HighSpeed | 256K | always thinking | image, video | Pro/Allegretto+ |
 
-> This table matches [Kimi's OAuth model configuration](https://www.kimi.com/code/docs/en/kimi-code/models.html) (last updated 10/2026). Actual context length is account-specific and is backfilled at runtime from `/coding/v1/models`.
+> This table matches [Kimi's OAuth model configuration](https://www.kimi.com/code/docs/en/kimi-code/models.html) (last updated 12/2026; the docs mark `k3` and `k3-256k` as retiring soon). Actual context length is account-specific and is backfilled at runtime from `/coding/v1/models`.
 
 ---
 
@@ -83,6 +84,22 @@ Merge the full example below into `~/.config/opencode/opencode.jsonc` **before l
             "medium": { "reasoning_effort": "medium" },
             "high":   { "reasoning_effort": "high" },
             "max":    { "reasoning_effort": "max" }
+          }
+        },
+        "k3.2-flash": {
+          "name": "K3.2 Flash",
+          "attachment": true,
+          "reasoning": true,
+          "modalities": {
+            "input": ["text", "image", "video"],
+            "output": ["text"]
+          },
+          "options": {},
+          "variants": {
+            "auto": { "reasoning_effort": "auto" },
+            "low":  { "reasoning_effort": "low" },
+            "high": { "reasoning_effort": "high" },
+            "max":  { "reasoning_effort": "max" }
           }
         },
         "k3.1-pro": {
@@ -175,7 +192,8 @@ Run `/reload` if needed. Run `/connect`, choose **Kimi For Coding (OAuth)** and 
 
 Select one of these in opencode:
 
-- `kimi-for-coding-oauth/k3.1-pro` — K3.1 Pro (latest flagship, up to 1M context)
+- `kimi-for-coding-oauth/k3.2-flash` — K3.2 Flash (latest flagship, up to 1M context)
+- `kimi-for-coding-oauth/k3.1-pro` — K3.1 Pro (previous flagship, up to 1M context)
 - `kimi-for-coding-oauth/k3.1-pro-highspeed` — K3.1 Pro Highspeed
 - `kimi-for-coding-oauth/k3` — K3 with up to 1M context
 - `kimi-for-coding-oauth/k3-256k` — K3 with 256K context
@@ -186,11 +204,11 @@ Select one of these in opencode:
 
 opencode's default variant-cycle keybind is **Ctrl+T**:
 
-- `off` — disables thinking (not available on K3.1 Pro, which rejects disabled thinking with HTTP 400)
-- `auto` — lets the server choose the model default (`high` for K3.1 Pro/K3, `max` for K2.8)
+- `off` — disables thinking (not available on K3.2 Flash or K3.1 Pro, which reject disabled thinking with HTTP 400)
+- `auto` — lets the server choose the model default (`high` for K3.2 Flash/K3.1 Pro/K3, `max` for K2.8)
 - `low` / `medium` / `high` / `max` — asks for that reasoning effort
 
-Kimi's coding backend accepts `low` / `high` / `max`; opencode's `xhigh` maps to `max`. K3.1 Pro models are thinking-only and have no `off` variant. `kimi-for-coding-highspeed` has no variants. Every request also sets `prompt_cache_key` to opencode's session id so follow-up turns can reuse Kimi's prompt cache.
+Kimi's coding backend accepts `low` / `high` / `max`; opencode's `xhigh` maps to `max`. K3.2 Flash and K3.1 Pro models are thinking-only and have no `off` variant. `kimi-for-coding-highspeed` has no variants. Every request also sets `prompt_cache_key` to opencode's session id so follow-up turns can reuse Kimi's prompt cache.
 
 ## Usage command
 
